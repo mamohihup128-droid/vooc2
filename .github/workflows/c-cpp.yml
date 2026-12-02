@@ -1,43 +1,25 @@
-name: Build Windows VST3
+name: Build VocalForge (Windows)
 
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "plugins/vox-suite/**"
-      - ".github/workflows/build-windows-vst3.yml"
-
-permissions:
-  contents: read
 
 jobs:
-  build:
-    name: Build x64 VST3
-    runs-on: windows-2022
-
+  build-windows:
+    runs-on: windows-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configure CMake
-        run: cmake -S plugins/vox-suite -B plugins/vox-suite/build -G "Visual Studio 17 2022" -A x64
+      - name: Configure
+        run: cmake -B build -A x64
 
-      - name: Build VST3
-        run: cmake --build plugins/vox-suite/build --target VoxSuite_VST3 --config Release --parallel
+      - name: Build
+        run: cmake --build build --config Release
 
-      - name: Package VST3 bundle
-        shell: pwsh
-        run: |
-          $bundlePath = "plugins/vox-suite/build/VoxSuite_artefacts/Release/VST3/VoxSuite.vst3"
-          if (-not (Test-Path $bundlePath -PathType Container)) {
-            throw "VST3 bundle was not produced at $bundlePath"
-          }
-          Compress-Archive -Path $bundlePath -DestinationPath "VoxSuite-Windows-x64.zip" -Force
-
-      - name: Upload Windows plugin
+      - name: Upload plugin
         uses: actions/upload-artifact@v4
         with:
-          name: VoxSuite-Windows-x64
-          path: VoxSuite-Windows-x64.zip
-          if-no-files-found: error
-          retention-days: 14
+          name: VocalForge-Windows
+          path: |
+            build/VocalForge_artefacts/Release/VST3/
+            build/VocalForge_artefacts/Release/Standalone/
