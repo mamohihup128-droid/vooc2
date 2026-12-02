@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - "plugins/vox-suite/**"
-      - ".github/workflows/build-windows-vst3.yml"
+      - ".github/workflows/c-cpp.yml"
 
 permissions:
   contents: read
